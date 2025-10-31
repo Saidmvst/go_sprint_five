@@ -100,7 +100,7 @@ func (r Running) Calories() float64 {
 	meanSpeed := r.Training.meanSpeed()
 	weight := r.Training.Weight
 	duration := r.Training.Duration.Hours()
-	return ((CaloriesMeanSpeedMultiplier*meanSpeed + CaloriesMeanSpeedShift) * weight / MInKm * float64(duration) * MinInHours)
+	return (CaloriesMeanSpeedMultiplier*meanSpeed + CaloriesMeanSpeedShift) * weight / MInKm * duration
 }
 
 // TrainingInfo возвращает структуру InfoMessage с информацией о проведенной тренировке.
@@ -142,7 +142,8 @@ func (w Walking) Calories() float64 {
 	meanspeed := w.Training.meanSpeed()
 	duration := w.Training.Duration.Hours()
 	height := w.Height
-	return ((CaloriesWeightMultiplier*weight + (math.Pow(meanspeed, 2)/height)*CaloriesSpeedHeightMultiplier*weight) * duration * MinInHours)
+	meanspeedMsec := meanspeed * KmHInMsec
+	return (CaloriesWeightMultiplier*weight + (math.Pow(meanspeedMsec, 2)/(height/CmInM))*CaloriesSpeedHeightMultiplier*weight) * duration * MinInHours
 }
 
 // TrainingInfo возвращает структуру InfoMessage с информацией о проведенной тренировке.
@@ -202,7 +203,14 @@ func (s Swimming) Calories() float64 {
 // Это переопределенный метод TrainingInfo() из Training.
 func (s Swimming) TrainingInfo() InfoMessage {
 	// вставьте ваш код ниже
-	return InfoMessage{}
+	calories := s.Calories()
+	return InfoMessage{
+		TrainingType: s.Training.TrainingType,
+		Duration:     s.Duration,
+		Distance:     s.distance(),
+		Speed:        s.meanSpeed(),
+		Calories:     calories,
+	}
 }
 
 // ReadData возвращает информацию о проведенной тренировке.
